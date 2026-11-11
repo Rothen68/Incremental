@@ -1,6 +1,6 @@
 # Incrémental
 
-Deux jeux incrémentaux en français, chacun avec un fond de réflexion sur un sujet actuel.
+Trois jeux incrémentaux en français, chacun avec un fond de réflexion sur un sujet actuel.
 
 Ouvrez `index.html` dans un navigateur et choisissez votre partie. Il n'y a ni serveur, ni connexion, ni dépendance. Chaque partie est sauvegardée automatiquement dans le navigateur.
 
@@ -8,6 +8,7 @@ Ouvrez `index.html` dans un navigateur et choisissez votre partie. Il n'y a ni s
 | --- | --- | --- |
 | **Polyphonie** | écriture et intelligence artificielle | environ 1 h à 1 h 30 |
 | **Sept générations** | climat et héritage | environ 35 à 45 min |
+| **Encore cinq minutes** | écrans et attention | environ 45 min à 1 h 15 |
 
 > Conseil : ne lisez pas le code avant d'avoir terminé une partie.
 
@@ -15,8 +16,10 @@ Ouvrez `index.html` dans un navigateur et choisissez votre partie. Il n'y a ni s
 
 - `polyphonie/` : `js/game.js` (logique), `js/text.js` (textes), `js/ui.js` (interface)
 - `sept/` : `model.js` (économie, énergie, climat), `story.js` (lettres), `ui.js` (interface)
+- `lueur/` : `model.js` (logique), `ui.js` (interface)
 - `tools/` : simulations headless pour régler le rythme
   - `node tools/sim-polyphonie.js greedy|careful`
   - `node tools/sim-sept.js naive|balanced|green`
+  - `node tools/sim-lueur.js dark|humane|mixed|redeem`
 
 Les ordres de grandeur climatiques de *Sept générations* (CO₂ cumulé, réchauffement par tonne émise, émissions et événements historiques jusqu'en 2026) sont inspirés de données réelles, mais très simplifiés.

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lueur</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="glow"></div>
+<div id="app">
+  <header>
+    <a class="home small muted" id="l-menu" href="../index.html">← menu</a>
+    <div class="brand"><span class="dot"></span>Lueur</div>
+    <div class="tag" id="v-tag">l’appli de tes vrais amis</div>
+    <div id="counter"><b id="c-main">0</b> <span id="c-unit">minute</span> <span class="muted">de temps retenu</span></div>
+    <div id="c-sub" class="small muted"></div>
+  </header>
+
+  <section id="console" aria-live="polite"></section>
+
+  <main>
+    <div class="col">
+      <div class="panel" id="p-growth">
+        <h2>Utilisateurs</h2>
+        <div class="big" id="v-U">12</div>
+        <div class="row small muted"><span id="v-market"></span><span id="v-growth"></span></div>
+        <div class="btnwrap">
+          <button id="b-invite" class="primary">Inviter quelqu’un</button>
+          <span class="badge hide" id="badge">1</span>
+          <span class="float" id="float"></span>
+        </div>
+        <div class="hide" id="r-streak">
+          <div class="row"><span>🔥 Série</span><b id="v-streak">0</b></div>
+          <div class="bar thin"><i id="bar-streak"></i></div>
+          <div class="row small muted"><span id="v-streakhint"></span></div>
+        </div>
+        <button id="b-push" class="hide">Relancer les comptes endormis</button>
+        <div class="row small muted hide" id="r-push"><span id="v-push"></span></div>
+        <button id="b-mkt" class="buy"><span>Campagne de publicité</span><span class="c" id="c-mkt"></span></button>
+        <div class="row small muted"><span id="v-mkt"></span></div>
+      </div>
+
+      <div class="panel" id="p-money">
+        <h2>Argent</h2>
+        <div class="row"><span>En caisse</span><b id="v-money"></b></div>
+        <div class="row"><span>Résultat</span><b id="v-profit"></b></div>
+        <div class="row small muted"><span id="v-rev"></span></div>
+        <div class="hide" id="r-ads">
+          <div class="row"><span>Pression publicitaire</span><b id="v-ad"></b></div>
+          <input type="range" id="i-ad" min="0" max="100" step="5">
+          <label class="toggle"><input type="checkbox" id="t-ads"> afficher de la publicité</label>
+        </div>
+        <div class="row hide" id="r-sub"><span>Abonnés à Lueur+</span><b id="v-sub"></b></div>
+        <h2 class="sub2">Serveurs</h2>
+        <div class="row"><span>Charge</span><b id="v-load"></b></div>
+        <div class="bar"><i id="bar-load"></i></div>
+        <div class="pair">
+          <button id="b-srv" class="buy"><span id="l-srv">Ajouter</span><span class="c" id="c-srv"></span></button>
+          <button id="b-srvsell">Réduire</button>
+        </div>
+        <label class="toggle hide" id="r-auto"><input type="checkbox" id="t-auto"> mise à l’échelle automatique</label>
+      </div>
+
+      <div class="panel hide" id="p-board">
+        <h2>Conseil d’administration</h2>
+        <div class="row"><span>Confiance</span><b id="v-conf"></b></div>
+        <div class="bar"><i id="bar-conf"></i></div>
+        <div class="row"><span>Vos parts</span><b id="v-ctrl"></b></div>
+        <div class="row small muted"><span id="v-ctrlhint"></span></div>
+        <div class="row"><span>Objectif du trimestre</span><b id="v-target"></b></div>
+        <div class="bar"><i id="bar-target"></i></div>
+        <div class="row small muted"><span id="v-qleft"></span></div>
+      </div>
+
+      <div class="panel hide" id="p-rank">
+        <h2>Classement des fondateurs</h2>
+        <ol id="rank"></ol>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel hide" id="p-tests">
+        <h2>Expériences</h2>
+        <div class="row"><span>Données</span><b id="v-data"></b></div>
+        <div id="test-now"></div>
+        <div id="test-list"></div>
+        <div class="small muted" id="v-notest"></div>
+      </div>
+      <div class="panel hide" id="p-feat">
+        <h2>Ce que fait Lueur</h2>
+        <div id="feat"></div>
+      </div>
+      <div class="panel" id="p-proj">
+        <h2>Décisions</h2>
+        <div id="projects"></div>
+        <div class="small muted" id="v-noproj"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel phone" id="p-camille">
+        <h2>La journée de Camille</h2>
+        <div class="row"><span>Sur Lueur</span><b id="v-m"></b></div>
+        <div class="day" id="day"></div>
+        <ul class="legend" id="legend"></ul>
+        <div class="row hide" id="r-regret"><span>Disent regretter ce temps</span><b id="v-regret"></b></div>
+        <div class="row hide" id="r-mood"><span>Humeur de Camille</span><b id="v-mood"></b></div>
+        <div class="bar hide" id="bar-moodwrap"><i id="bar-mood"></i></div>
+        <ul class="diary" id="diary"></ul>
+      </div>
+      <div class="panel" id="p-ach">
+        <h2>Succès <span id="v-ach" class="muted"></span></h2>
+        <div id="ach"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span class="small muted" id="v-clock"></span>
+    <button id="b-reset" class="link">recommencer</button>
+  </footer>
+</div>
+
+<div id="toasts"></div>
+<div id="modal" class="hide"><div class="modal-card" id="modal-card"></div></div>
+
+<script src="model.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
