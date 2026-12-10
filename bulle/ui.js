@@ -69,6 +69,8 @@
     if (S.crashCount >= 1) revealCodex('minsky');
     if (S.cycle >= 2) revealCodex('newton');
     if (S.bailouts >= 1) revealCodex('bailout');
+    if (S.investigations >= 1) revealCodex('regulator');
+    if (S.rateUp || S.rate > 3.2) revealCodex('rates');
   }
 
   // ---------- listes ----------
@@ -191,10 +193,14 @@
     show('g-over', !!S.tools.prudence);
     if (S.tools.prudence) { set('v-over', '×' + nf(d.over, 1)); width('bar-over', (d.over - 1) / 15); klass('bar-over', d.over > 6 ? 'hot' : d.over > 3 ? 'warm' : 'cool'); }
     // tension
-    const fragShow = S.tools.prudence ? S.fragility : Math.min(1, S.tension / S.crashThreshold);
-    set('l-frag', S.tools.prudence ? 'Fragilité' : 'Tension du marché');
+    const rawTension = Math.min(1, S.tension / S.crashThreshold);
+    const fragShow = S.tools.prudence ? S.fragility : Math.floor(rawTension * 4) / 4; // sans la note de prudence : lecture grossière
+    set('l-frag', S.tools.prudence ? 'Fragilité (précise)' : 'Tension du marché (approx.)');
     set('v-frag', pct(fragShow)); width('bar-frag', fragShow); klass('bar-frag', fragShow > 0.66 ? 'hot' : fragShow > 0.33 ? 'warm' : 'cool');
     set('v-story', a ? a.story : '');
+    const sg = Bulle.signals(S, d);
+    const sgSig = sg.join('|');
+    if (sigs.signals !== sgSig) { sigs.signals = sgSig; const ul = $('signals'); ul.innerHTML = ''; for (const t of sg.slice(-4)) { const li = document.createElement('li'); li.textContent = t; if (/initiés|absurde/.test(t)) li.className = 'hot'; ul.appendChild(li); } }
 
     // position
     set('v-units', a ? units(S.units) + ' ' + a.unit + (S.units >= 2 ? 's' : '') : '—');
@@ -231,6 +237,10 @@
     set('v-savers', people(d.savers));
     show('r-wiped', S.saversWiped > 0);
     if (S.saversWiped > 0) set('v-wiped', people(S.saversWiped));
+    set('v-rate', nf(S.rate, 1) + ' %');
+    set('v-ratehint', S.rateUp ? 'Resserrement : l’argent se raréfie, les bulles fragiles s’inquiètent.' : 'Argent facile : emprunter coûte peu, tout ce qui monte attire.');
+    set('v-heat', pct(Math.min(1, S.heat)));
+    width('bar-heat', S.heat); klass('bar-heat', S.heat > 0.7 ? 'hot' : S.heat > 0.4 ? 'warm' : 'cool');
     set('v-saverhint', d.savers > 1e6 ? 'Retraites, assurances-vie, livrets : leur argent est chez vous, souvent sans qu’ils le sachent.' : 'Les premiers épargnants vous ont confié leurs économies.');
     renderFeed('news', S.news, 'news');
     renderCodex();
@@ -256,7 +266,9 @@
   function closeModal() { modalKey = ''; $('modal').classList.add('hide'); }
   const paras = (l) => l.map((p) => `<p>${esc(p)}</p>`).join('');
 
+  const ENDINGS = { ruin: 'Ruiné', cashout: 'Retrait au sommet', cashout_dirty: 'Retrait, fortune faite', patient: 'L’argent patient', forever: 'La fuite en avant' };
   function endScreen(d) {
+    if (!S.flags.recorded) { S.flags.recorded = true; Bulle.recordEnding(S.ending); Bulle.save(S); }
     const E = {
       ruin: ['Ruiné', [
         'L’appel de marge est tombé un matin. Le prêteur a vendu vos titres au plus bas, et il en manquait encore. En quelques jours, tout ce que vous aviez bâti a disparu.',
@@ -295,17 +307,22 @@
       + `<div class="row"><span>Commissions encaissées</span><b>${fmt(S.feesTotal)}</b></div>`
       + `<div class="row"><span>Vous avez joué</span><b>${Math.floor(S.rt / 60)} min</b></div>`
       + '</div>';
+    const seenN = Object.keys(Bulle.META.endings).length;
+    h += '<h4>Fins découvertes · ' + seenN + ' / ' + Object.keys(ENDINGS).length + '</h4><div class="stats">'
+      + Object.entries(ENDINGS).map(([k, v]) => `<div class="row"><span>${Bulle.META.endings[k] ? esc(v) : '?'}</span><b>${k === S.ending ? 'cette partie' : ''}</b></div>`).join('') + '</div>';
+    if (seenN < Object.keys(ENDINGS).length) h += '<div class="txt"><p class="small muted" style="margin-top:10px">Chaque nouvelle partie démarre avec 25 % de capital en plus (jusqu’à +100 %), et la « note de prudence » est disponible dès le départ : vous avez déjà vu ça.</p></div>';
     const quiet = S.ending === 'patient' || S.ending === 'cashout';
     modal('end', h, quiet ? [['Fermer', () => { location.href = '../index.html'; }], ['recommencer', restart, 'tiny']] : [['Recommencer', restart], ['Retour au menu', () => { location.href = '../index.html'; }]]);
   }
 
   function endings(d) {
     if (S.phase === 'intro') {
-      modal('intro', '<h3>La Bulle</h3><div class="txt">' + paras([
-        'Vous ouvrez un petit fonds d’investissement. Cinquante mille euros, et une conviction : le marché récompense l’audace.',
+      const back = Bulle.META.runs >= 1 ? [`Ce n’est pas votre première fois. Vous avez déjà vu ${Object.keys(Bulle.META.endings).length} fin${Object.keys(Bulle.META.endings).length > 1 ? 's' : ''} de cette histoire. Vous repartez avec un peu plus de capital, et l’envie de faire mieux. Ou pire.`] : [];
+      modal('intro', '<h3>La Bulle</h3><div class="txt">' + paras(back.concat([
+        `Vous ouvrez un petit fonds d’investissement. ${Bulle.fmtShort(S.cash)}, et une conviction : le marché récompense l’audace.`,
         'Votre métier : acheter un actif, convaincre les autres qu’il va monter, et le revendre plus cher. Tant qu’il se trouve quelqu’un pour payer davantage, tout va bien.',
         'Une bulle finit toujours par éclater. La seule question est : serez-vous sorti à temps, et qu’aurez-vous laissé derrière vous ?',
-      ]) + '</div>', [['Ouvrir le fonds', () => { A.start(S); closeModal(); after(); }]]);
+      ])) + '</div>', [['Ouvrir le fonds', () => { A.start(S); closeModal(); after(); }]]);
       return;
     }
     if (!S.ending) {
