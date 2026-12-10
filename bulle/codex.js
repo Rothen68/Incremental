@@ -1,0 +1,23 @@
+'use strict';
+// La Bulle — « Ce qui s'est vraiment passé » : faits réels, révélés au fil du jeu.
+(function (root) {
+  // Entrées liées à un actif (affichées quand on le gonfle) ou à un événement.
+  const CODEX = {
+    bulbes: ['1637 · La tulipomanie', 'Aux Pays-Bas, un seul bulbe de tulipe rare, le « Semper Augustus », s’échange contre le prix d’une maison sur un canal d’Amsterdam. On vend des bulbes encore en terre, par contrat : le premier marché à terme de l’histoire. En février 1637, les acheteurs ne se présentent plus. En une semaine, les prix s’effondrent de 99 %.'],
+    rail: ['1845 · La folie du rail', 'En Grande-Bretagne, des centaines de compagnies de chemin de fer sont créées, souvent sans projet réel. Le Parlement autorise 9 000 km de lignes ; beaucoup ne seront jamais construites. Isaac Newton, ruiné par une bulle un siècle plus tôt, avait résumé : « Je peux calculer le mouvement des astres, mais pas la folie des hommes. »'],
+    radio: ['1929 · Le grand krach', 'À Wall Street, on achète des actions à crédit avec 10 % de couverture seulement. RCA, la valeur de la radio, est montée de 85 à 549 dollars. Le 24 octobre 1929, tout bascule. Les appels de marge forcent des ventes qui font baisser les cours, qui forcent d’autres ventes. La Grande Dépression suivra.'],
+    dotcom: ['2000 · La bulle Internet', 'Des entreprises sans chiffre d’affaires entrent en bourse et triplent en un jour. Pets.com dépense des millions en publicité et disparaît en neuf mois. L’indice Nasdaq perd 78 % entre 2000 et 2002. La règle « les profits viendront plus tard » a rarement tenu.'],
+    immo: ['2008 · Les subprimes', 'Des crédits immobiliers accordés à des ménages insolvables sont découpés, mélangés et revendus comme des produits notés AAA. « La pierre ne baisse jamais », disait-on. Quand elle a baissé, la banque Lehman Brothers a fait faillite, et le monde a frôlé l’effondrement financier. Les États ont renfloué les banques avec l’argent public.'],
+    crypto: ['2022 · Cryptos', 'Le bitcoin passe de quelques centimes à 69 000 dollars, puis rechute de 75 %. La plateforme FTX, valorisée 32 milliards, s’effondre en dix jours : l’argent des clients avait servi à spéculer. « Soyez votre propre banque » s’est parfois traduit par « perdez tout vous-même ».'],
+    nft: ['2021 · Les NFT', 'Le jeton d’une image de singe stylisé se revend des centaines de milliers de dollars. Un collage numérique est adjugé 69 millions chez Christie’s. Deux ans plus tard, la grande majorité de ces jetons ne valent plus rien : on possédait le reçu, jamais l’image.'],
+    ia: ['2023 · L’intelligence artificielle', 'Des entreprises sans produit fini lèvent des milliards sur la promesse de l’IA. Les valorisations supposent des bénéfices pour une date qui recule d’année en année. Bulle ou révolution ? C’est le propre d’une bulle qu’on ne le sache qu’après.'],
+    orbital: ['Demain ?', 'Vendre des parcelles sur la Lune ou sur Mars n’est pas nouveau : des sociétés le font déjà, sans aucune valeur légale. Que se passera-t-il quand on pourra échanger ces titres sur un marché ? L’histoire suggère une réponse.'],
+    memoire: ['Après-demain ?', 'Chaque bulle trouve un espace encore vierge où spéculer. Quand il n’en reste plus dehors, reste l’intérieur : l’attention, les données, peut-être un jour la mémoire. La seule chose que les bulles n’épuisent jamais, c’est notre certitude que, cette fois, c’est différent.'],
+    // événements transverses
+    newton: ['1720 · Newton', 'Isaac Newton gagne puis reperd une fortune dans la bulle de la Compagnie des mers du Sud. Il avait vendu à temps, puis racheté au sommet, emporté comme les autres. Être intelligent ne protège pas d’une bulle.'],
+    greaterfool: ['La théorie du plus grand fou', 'On peut acheter un actif qu’on sait surévalué, du moment qu’on croit pouvoir le revendre plus cher à quelqu’un d’autre : le « plus grand fou ». Une bulle éclate le jour où il n’y a plus de fou plus grand que soi.'],
+    minsky: ['Le moment Minsky', 'L’économiste Hyman Minsky l’a décrit : la stabilité engendre l’excès de confiance, qui engendre l’endettement, qui engendre la fragilité. Plus une hausse dure, plus la chute qui la suit est brutale. Le calme prépare la tempête.'],
+    bailout: ['« Privatiser les gains, socialiser les pertes »', 'Quand une institution est jugée « trop grosse pour faire faillite », l’État la renfloue pour éviter que sa chute n’entraîne tout le monde. Les bénéfices étaient restés privés ; les pertes, elles, deviennent publiques.'],
+  };
+  root.BulleCodex = CODEX;
+})(typeof window !== 'undefined' ? window : globalThis);

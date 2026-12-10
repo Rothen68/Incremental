@@ -41,7 +41,7 @@
     { id: 'index', name: 'Fonds indiciels', cost: 2e8, kind: 'tool', trig: (S) => S.aum >= 1.5e8, desc: 'Vendre « le marché entier » aux épargnants. L’argent entre automatiquement, chaque mois, quoi qu’il arrive.' },
     // voie de sortie
     { id: 'prudence', name: 'Note de prudence', cost: 3e5, kind: 'exit', trig: (S) => S.crashCount >= 1, desc: 'Avertir vos clients qu’un actif est surévalué. Vous gagnez un peu moins, mais la vraie valeur et la surévaluation deviennent visibles en permanence.' },
-    { id: 'patient', name: 'Fonds patient', cost: 5e6, kind: 'exit', trig: (S) => S.tools.prudence && S.cycle >= 2, desc: 'Investir dans ce qui produit vraiment quelque chose. Rendements lents et réguliers, mais l’argent de vos clients ne part jamais en fumée. Ouvre une autre fin.' },
+    { id: 'patient', name: 'Fonds patient', cost: 5e6, kind: 'exit', trig: (S) => S.tools.prudence && S.cycle >= 2, desc: 'Investir dans ce qui produit vraiment quelque chose. Commissions +30 %, et vos krachs ruinent trois fois moins d’épargnants. Ouvre une autre manière de finir.' },
   ];
   const TOOL = {};
   TOOLS.forEach((t) => { TOOL[t.id] = t; });
@@ -74,7 +74,7 @@
     d.holdings = S.units * S.price;
     d.netWorth = S.cash + d.holdings - S.debt;
     d.over = S.fair > 0 ? S.price / S.fair : 1;
-    d.feeRate = (0.02 / 12) * S.aum * (S.tools.prudence ? 0.8 : 1);
+    d.feeRate = (0.02 / 12) * S.aum * (S.tools.prudence ? 0.8 : 1) * (S.tools.patient ? 1.3 : 1);
     d.maxDebt = d.holdings * (S.tools.quant ? 1.5 : 0.6);
     d.leverRoom = Math.max(0, d.maxDebt - S.debt);
     d.marginCall = S.debt > d.maxDebt * 1.03 && d.holdings > 0;
@@ -179,7 +179,7 @@
     news(S, `Krach : le marché des « ${cur(S).name.toLowerCase()} » s’effondre. −${drop} % en quelques semaines.`);
     const lead = ['Le sommet était un mirage.', 'Tout le monde voulait vendre en même temps.', 'Les acheteurs ont disparu d’un coup.', 'La musique s’est arrêtée.'][S.crashCount % 4];
     log(S, `Krach n°${S.crashCount}. ${lead} L’euphorie se retourne.`, 'crash');
-    const wiped = d.savers * clamp(0.25 + 0.5 * (over - 1) / 6, 0.2, 0.85);
+    const wiped = d.savers * clamp(0.25 + 0.5 * (over - 1) / 6, 0.2, 0.85) * (S.tools.patient ? 0.35 : 1);
     S.saversWiped += wiped; // nombre de personnes
     if (!S.tools.prudence && S.crashCount === 1) later(S, 1, 'Vous auriez pu voir venir ce krach. Une « note de prudence » vous le montrerait, la prochaine fois.', 'you');
   }

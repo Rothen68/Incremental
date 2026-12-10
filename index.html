@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Incrémental</title>
 <style>
-  :root { --bg: #f4f2ed; --panel: #fffefb; --ink: #1d1f21; --muted: #72767a; --line: #dcd9d1; --a: #2f5d8a; --b: #c4472c; --c3: #c98200; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #151617; --panel: #1e2022; --ink: #e7e6e2; --muted: #94989b; --line: #33363a; --a: #7fa8d1; --b: #ef7d5f; --c3: #ffb238; } }
+  :root { --bg: #f4f2ed; --panel: #fffefb; --ink: #1d1f21; --muted: #72767a; --line: #dcd9d1; --a: #2f5d8a; --b: #c4472c; --c3: #c98200; --c4: #b8860b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151617; --panel: #1e2022; --ink: #e7e6e2; --muted: #94989b; --line: #33363a; --a: #7fa8d1; --b: #ef7d5f; --c3: #ffb238; --c4: #d6a21a; } }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 1080px; margin: 0 auto; padding: 48px 16px; }
@@ -26,7 +26,7 @@
 <body>
 <main>
   <h1>Incrémental</h1>
-  <p class="lead">Trois jeux à cliquer, à attendre, et à méditer.</p>
+  <p class="lead">Quatre jeux à cliquer, à attendre, et à méditer.</p>
   <div class="games">
     <a class="card" href="polyphonie/index.html" style="--c: var(--a)">
       <div class="theme">Écriture · intelligence artificielle</div>
@@ -45,6 +45,12 @@
       <h2>Encore cinq minutes</h2>
       <p>Vous lancez Lueur, une petite application pour partager des photos entre amis. Douze utilisateurs. Vous les connaissez tous.</p>
       <div class="meta"><span>environ 45 min à 1 h 15</span><span class="saved" data-key="encore-cinq-minutes-v1"></span></div>
+    </a>
+    <a class="card" href="bulle/index.html" style="--c: var(--c4)">
+      <div class="theme">Finance · spéculation</div>
+      <h2>La Bulle</h2>
+      <p>Vous ouvrez un fonds d’investissement. Vous gonflez des actifs, bulle après bulle, et chaque fois tout le monde est sûr que cette fois, c’est différent.</p>
+      <div class="meta"><span>environ 40 min à 1 h</span><span class="saved" data-key="la-bulle-v1"></span></div>
     </a>
   </div>
   <footer>Tout tourne dans le navigateur, sans connexion. Les parties sont sauvegardées automatiquement.</footer>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Bulle</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="home small muted" id="l-menu" href="../index.html">← menu</a>
+    <div class="brand">La Bulle</div>
+    <div class="tag" id="v-tag"></div>
+    <div id="controls">
+      <button data-speed="0" title="Pause (espace)">❙❙</button>
+      <button data-speed="1">×1</button>
+      <button data-speed="3">×3</button>
+      <button data-speed="8">×8</button>
+      <span class="muted small" id="v-clock"></span>
+    </div>
+  </header>
+
+  <section id="console" aria-live="polite"></section>
+
+  <main>
+    <div class="col">
+      <div class="panel" id="p-asset">
+        <h2 id="v-aname">—</h2>
+        <div class="price" id="v-price">—</div>
+        <div class="row small"><span id="v-pstate" class="muted"></span><span id="v-pchg"></span></div>
+        <canvas id="chart" width="640" height="200"></canvas>
+        <div class="gauges">
+          <div class="g"><div class="row small"><span>Euphorie</span><b id="v-sent"></b></div><div class="bar"><i id="bar-sent"></i></div></div>
+          <div class="g hide" id="g-over"><div class="row small"><span>Survalorisation</span><b id="v-over"></b></div><div class="bar"><i id="bar-over"></i></div></div>
+          <div class="g"><div class="row small"><span id="l-frag">Tension du marché</span><b id="v-frag"></b></div><div class="bar"><i id="bar-frag"></i></div></div>
+        </div>
+        <div class="story small muted" id="v-story"></div>
+      </div>
+
+      <div class="panel" id="p-trade">
+        <h2>Votre position</h2>
+        <div class="row"><span>Titres détenus</span><b id="v-units"></b></div>
+        <div class="row"><span>Valeur de la position</span><b id="v-hold"></b></div>
+        <div class="row hide" id="r-plat"><span>Plus-value latente</span><b id="v-plat"></b></div>
+        <div class="trade-btns">
+          <button id="b-buy25" class="buy">Acheter 25 %</button>
+          <button id="b-buymax" class="buy">Acheter au maximum</button>
+        </div>
+        <div class="trade-btns">
+          <button id="b-sell50">Vendre la moitié</button>
+          <button id="b-sellall" class="sell">Tout vendre</button>
+        </div>
+        <div class="btnwrap">
+          <button id="b-trade" class="primary">Passer un ordre</button>
+          <span class="float" id="float"></span>
+        </div>
+        <div class="row small muted" id="v-tradehint"></div>
+        <div class="hide" id="r-lever">
+          <div class="row"><span>Effet de levier visé</span><b id="v-lever"></b></div>
+          <input type="range" id="i-lever" min="0" max="100" step="5">
+          <div class="row small"><span class="muted">dette</span><b id="v-debt"></b></div>
+          <div class="row small warn" id="v-margin"></div>
+        </div>
+        <label class="toggle hide" id="r-auto"><input type="checkbox" id="t-auto"> achat automatique (salle des marchés)</label>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel" id="p-fund">
+        <h2>Le fonds</h2>
+        <div class="big" id="v-nw"></div>
+        <div class="small muted">valeur nette · liquidités <b id="v-cash"></b></div>
+        <div class="row"><span>Argent des épargnants (encours)</span><b id="v-aum"></b></div>
+        <div class="row"><span>Commissions perçues</span><b id="v-fees"></b></div>
+        <div class="final-btns hide" id="r-final">
+          <div class="small muted">Vous pouvez arrêter quand vous voulez.</div>
+          <button id="b-retire">Fermer le fonds et partir avec ma fortune</button>
+          <button id="b-patient" class="hide">Ne plus investir que dans l’argent patient</button>
+        </div>
+        <div class="hide" id="r-promo">
+          <button id="b-promo" class="buy"><span>Entretenir l’euphorie (presse)</span><span class="c" id="c-promo"></span></button>
+        </div>
+      </div>
+      <div class="panel" id="p-tools">
+        <h2>Outils du fonds</h2>
+        <div id="tools"></div>
+        <div class="small muted" id="v-notools"></div>
+      </div>
+      <div class="panel hide" id="p-assets">
+        <h2>Changer de marché</h2>
+        <div class="small muted">Liquider votre position et lancer un nouveau fonds sur un actif plus gros. Un marché que vous avez déjà fait éclater ne se regonfle plus.</div>
+        <div id="assets"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel" id="p-world">
+        <h2>Le monde réel</h2>
+        <div class="row"><span>Épargnants exposés</span><b id="v-savers"></b></div>
+        <div class="row hide" id="r-wiped"><span>Épargnants ruinés par vos krachs</span><b id="v-wiped"></b></div>
+        <div class="row small muted"><span id="v-saverhint"></span></div>
+        <ul id="news" class="news"></ul>
+      </div>
+      <div class="panel" id="p-codex">
+        <h2>Ce qui s’est vraiment passé</h2>
+        <div id="codex" class="codex"></div>
+      </div>
+      <div class="panel" id="p-ach">
+        <h2>Succès <span id="v-ach" class="muted"></span></h2>
+        <div id="ach"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span class="small muted">Inspiré de bulles réelles, des tulipes de 1637 à aujourd’hui. Les chiffres sont très simplifiés.</span>
+    <button id="b-reset" class="link">recommencer</button>
+  </footer>
+</div>
+
+<div id="toasts"></div>
+<div id="modal" class="hide"><div class="modal-card" id="modal-card"></div></div>
+
+<script src="model.js"></script>
+<script src="codex.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
