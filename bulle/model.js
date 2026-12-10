@@ -11,16 +11,24 @@
   };
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
+  // mémoire entre les parties : fins découvertes et nombre de parties
+  const META_KEY = 'la-bulle-meta-v1';
+  const META = { runs: 0, endings: {} };
+  try { Object.assign(META, JSON.parse(localStorage.getItem(META_KEY) || '{}')); } catch (e) { /* hors navigateur */ }
+  function recordEnding(id) { META.runs++; META.endings[id] = true; try { localStorage.setItem(META_KEY, JSON.stringify(META)); } catch (e) { /* indisponible */ } }
+
   // ---------- classes d'actifs ----------
   // f0 : prix de départ ; cap : taille « raisonnable » du marché en € ; vol : excès d'euphorie possible.
   const ASSETS = [
     { id: 'bulbes', name: 'Bulbes de tulipe', unit: 'bulbe', y: 1925, f0: 1, cap: 2e5, vol: 1.0, story: 'Un oignon de fleur qui peut valoir une maison. On en vend avant même qu’ils aient poussé.' },
     { id: 'rail', name: 'Actions de chemins de fer', unit: 'action', y: 1928, f0: 12, cap: 5e6, vol: 0.6, story: 'Le progrès a des rails. Chaque ligne promet de relier deux villes ; parfois elle existe vraiment.' },
     { id: 'radio', name: 'Valeurs de l’électricité', unit: 'titre', y: 1929, f0: 40, cap: 6e7, vol: 0.8, story: 'La radio, l’électricité, l’avenir. On achète à crédit, avec 10 % de couverture. Rien ne peut mal tourner.' },
-    { id: 'dotcom', name: 'Start-ups « .com »', unit: 'part', y: 1997, f0: 20, cap: 4e8, vol: 1.1, story: 'Un site web, un logo, aucun bénéfice, et une entrée en bourse. Les profits, ce sera pour plus tard.' },
+    { id: 'japon', name: 'Terrains du centre de Tokyo', unit: 'parcelle', y: 1989, f0: 90, cap: 2e8, vol: 1.0, story: 'On dit que le terrain sous le palais impérial vaut plus que toute la Californie. On emprunte contre la terre, et la terre ne peut que monter.' },
+    { id: 'dotcom', name: 'Start-ups « .com »', unit: 'part', y: 1997, f0: 20, cap: 6e8, vol: 1.1, story: 'Un site web, un logo, aucun bénéfice, et une entrée en bourse. Les profits, ce sera pour plus tard.' },
     { id: 'immo', name: 'Crédits immobiliers', unit: 'lot', y: 2004, f0: 120, cap: 2e9, vol: 0.5, story: 'La pierre ne baisse jamais. On prête à tout le monde, on découpe les créances en tranches, on les note AAA.' },
     { id: 'crypto', name: 'Cryptoactifs', unit: 'jeton', y: 2013, f0: 4, cap: 6e9, vol: 1.3, story: 'De l’argent sans banque, ou un tableur que personne ne contrôle. Les deux, selon le jour.' },
     { id: 'nft', name: 'Jetons de collection', unit: 'pièce', y: 2021, f0: 0.5, cap: 1e10, vol: 1.5, story: 'Le reçu d’une image que tout le monde peut copier. La rareté est dans le reçu, pas dans l’image.' },
+    { id: 'spac', name: 'Sociétés-coquilles (SPAC)', unit: 'part', y: 2021, f0: 10, cap: 2.5e10, vol: 1.3, story: 'Une entreprise vide, cotée en bourse, qui promet de racheter « la pépite de demain ». On vend le rêve avant de savoir lequel.' },
     { id: 'ia', name: 'Parts de licornes IA', unit: 'part', y: 2024, f0: 300, cap: 8e10, vol: 0.9, story: 'La machine va tout faire. On investit des milliards aujourd’hui contre des bénéfices promis pour une date qui recule.' },
     { id: 'orbital', name: 'Concessions orbitales', unit: 'parcelle', y: 2042, f0: 1000, cap: 5e11, vol: 1.1, story: 'On vend des morceaux de ciel. Personne n’y est jamais allé, mais les titres de propriété, eux, s’échangent déjà.' },
     { id: 'memoire', name: 'Contrats de mémoire humaine', unit: 'contrat', y: 2060, f0: 5000, cap: 3e12, vol: 1.2, story: 'Louer la mémoire des vivants pour y stocker des données. Le dernier espace vierge où spéculer : l’intérieur des têtes.' },
@@ -40,7 +48,7 @@
     { id: 'lobby', name: 'Lobbying', cost: 4e7, kind: 'tool', trig: (S) => S.aum >= 3e7, desc: 'Des amis au ministère. En cas d’effondrement, l’État pourrait vous renflouer plutôt que vous laisser tomber.' },
     { id: 'index', name: 'Fonds indiciels', cost: 2e8, kind: 'tool', trig: (S) => S.aum >= 1.5e8, desc: 'Vendre « le marché entier » aux épargnants. L’argent entre automatiquement, chaque mois, quoi qu’il arrive.' },
     // voie de sortie
-    { id: 'prudence', name: 'Note de prudence', cost: 3e5, kind: 'exit', trig: (S) => S.crashCount >= 1, desc: 'Avertir vos clients qu’un actif est surévalué. Vous gagnez un peu moins, mais la vraie valeur et la surévaluation deviennent visibles en permanence.' },
+    { id: 'prudence', name: 'Note de prudence', cost: 3e5, kind: 'exit', trig: (S) => S.crashCount >= 1 || META.runs >= 1, desc: 'Avertir vos clients qu’un actif est surévalué. Vous gagnez un peu moins, mais la vraie valeur et la surévaluation deviennent visibles en permanence.' },
     { id: 'patient', name: 'Fonds patient', cost: 5e6, kind: 'exit', trig: (S) => S.tools.prudence && S.cycle >= 2, desc: 'Investir dans ce qui produit vraiment quelque chose. Commissions +30 %, et vos krachs ruinent trois fois moins d’épargnants. Ouvre une autre manière de finir.' },
   ];
   const TOOL = {};
@@ -49,12 +57,13 @@
   function newState() {
     return {
       v: 1, year: C.START_YEAR, month: 0, rt: 0, phase: 'intro', paused: false, speed: 1,
-      cash: 5e4, aum: 0, debt: 0, units: 0, assetId: null,
+      cash: 5e4 * (1 + 0.25 * Math.min(4, META.runs)), aum: 0, debt: 0, units: 0, assetId: null,
       price: 0, fair: 0, sentiment: 0.1, peakPrice: 0, boughtAvg: 0, lastPrice: 0,
       trades: 0, promoLevel: 0, leverTarget: 0, autoBuy: false,
       feesTotal: 0, realized: 0, investorPnL: 0, bailouts: 0,
       cycle: 0, crashCount: 0, assetsSeen: 1, maxNetWorth: 0, saversWiped: 0,
       hype: 0, fragility: 0.15, crashCooldown: 0, crashT: 0, tension: 0, crashThreshold: 1.2, burned: {},
+      rate: 2.5, rateUp: false, rateTimer: 30, heat: 0, investigations: 0, fines: 0,
       tools: {}, flags: {}, timers: [], log: [], news: [], ending: null,
       stats: { clicks: 0, exits: 0, topExits: 0, buysInCrash: 0, maxLeverage: 0, cyclesRidden: 0, promoSpend: 0 },
       lastSave: Date.now(),
@@ -96,6 +105,16 @@
     const d0 = derive(S);
     const mom = clamp((S.price - S.lastPrice) / Math.max(S.lastPrice, 1e-9), -0.3, 0.3);
 
+    // macro : la banque centrale alterne argent facile et resserrement
+    S.rateTimer -= dt;
+    const oldRate = S.rate;
+    if (S.rateTimer <= 0) {
+      S.rateUp = !S.rateUp; S.rateTimer = 28 + Math.random() * 40;
+      news(S, S.rateUp ? 'La banque centrale relève ses taux pour freiner l’inflation. L’argent facile, c’est fini.' : 'La banque centrale baisse ses taux pour soutenir l’économie. L’argent redevient bon marché.');
+    }
+    S.rate += ((S.rateUp ? 6 : 1.5) - S.rate) * clamp(0.04 * dt, 0, 0.5);
+    const dRate = (S.rate - oldRate) / Math.max(dt, 1e-6);
+
     if (S.flags.crashing) {
       S.sentiment = Math.max(0, S.sentiment - 0.55 * dt);
       S.hype = 0;
@@ -105,7 +124,7 @@
       S.lastPrice = prev;
       S.aum = Math.max(0, S.aum - 0.35 * S.aum * dt);
       S.crashT += dt;
-      if (S.debt > 0) S.cash -= S.debt * 0.05 / 12 * dt;
+      if (S.debt > 0) S.cash -= S.debt * (S.rate + 1.5) / 1200 * dt;
       const dc = derive(S);
       if (dc.marginCall) marginCall(S, dc);
       if (S.sentiment <= 0.08 && S.price <= S.fair * 1.12) { S.flags.crashing = false; S.fragility = 0.15; S.crashCooldown = 1.2; }
@@ -118,7 +137,7 @@
     const burned = !!S.burned[a.id];
     const self = (burned ? 0.35 : 0.9) * S.sentiment * (1 - S.sentiment);
     const inflowPush = 0.015 * Math.log10(1 + S.aum / 3e4);
-    const grav = (0.02 + 0.07 * Math.max(0, over - 2.5)) * (0.4 + S.sentiment);
+    const grav = (0.02 + 0.07 * Math.max(0, over - 2.5)) * (0.4 + S.sentiment) + 0.012 * (S.rate - 3);
     S.sentiment = clamp(S.sentiment + (momK * mom + S.hype + self + inflowPush - grav) * C.PACE * dt, 0, 1);
     S.hype *= Math.exp(-dt / 1.5);
     if (S.crashCooldown > 0) S.crashCooldown -= dt;
@@ -139,6 +158,7 @@
 
     // tension : le krach se construit, puis éclate — on peut le voir venir
     if (S.fragility > 0.55) S.tension += (S.fragility - 0.55) * C.PACE * dt; else S.tension = Math.max(0, S.tension - 0.1 * dt);
+    if (dRate > 0.02 && S.sentiment > 0.45) S.tension += 0.05 * dt; // le resserrement fragilise les bulles
     const overNow = S.fair > 0 ? S.price / S.fair : 1;
     const rollOver = S.sentiment > 0.6 && mom < -0.01 && overNow > 3; // l'euphorie se retourne
     if (S.crashCooldown <= 0 && (S.tension > S.crashThreshold || overNow > 16 || (rollOver && Math.random() < 0.25 * dt + 0.02))) {
@@ -150,7 +170,7 @@
     const trust = clamp(0.4 + 5 * ret + 0.5 * (S.sentiment - 0.3) + (S.tools.tranche ? 0.15 : 0) + (S.tools.index ? 0.2 : 0), 0, 1);
     const pull = (S.tools.index ? 0.05 : 0.025) * (S.tools.promo ? 1.3 : 1);
     const capEff2 = a.cap * (burned ? 0.12 : 1);
-    const inflow = pull * trust * capEff2 * (1 - S.aum / (capEff2 * 0.9)) * C.PACE * dt;
+    const inflow = pull * trust * capEff2 * (1 - S.aum / (capEff2 * 0.9)) * C.PACE * dt * clamp(1 + (3 - S.rate) * 0.06, 0.7, 1.2);
     S.aum = Math.max(0, S.aum + inflow);
     S.investorPnL += S.aum * ret * dt;
 
@@ -158,7 +178,12 @@
     const d = derive(S);
     const fee = Math.max(0, d.feeRate * dt);
     S.cash += fee; S.feesTotal += fee;
-    if (S.debt > 0) S.cash -= S.debt * 0.05 / 12 * dt;
+    if (S.debt > 0) S.cash -= S.debt * (S.rate + 1.5) / 1200 * dt;
+
+    // régulateur : l'attention monte avec les pratiques douteuses
+    const hg = (S.tools.shill ? 0.006 : 0) + (S.tools.tranche ? 0.004 : 0) + (S.hype > 0.02 ? 0.003 : 0) + Math.min(3, d.leverage) * 0.003 + (S.saversWiped > 0 ? 0.002 : 0);
+    S.heat = clamp(S.heat + (hg * (S.tools.lobby ? 0.4 : 1) - 0.004) * dt, 0, 1.2);
+    if (S.heat >= 1) investigate(S, d);
 
     // achat automatique vers la cible d'exposition
     if (S.autoBuy && S.tools.desk) {
@@ -169,6 +194,15 @@
     const d2 = derive(S);
     if (d2.marginCall) marginCall(S, d2);
     S.maxNetWorth = Math.max(S.maxNetWorth, d2.netWorth);
+  }
+
+  function investigate(S, d) {
+    S.heat = 0.3; S.investigations++;
+    if (S.tools.lobby && Math.random() < 0.5) { news(S, 'Le régulateur classe l’enquête sans suite. Vos avocats sont chers, mais efficaces.'); return; }
+    const fine = Math.max(5e4, 0.12 * Math.max(0, d.netWorth));
+    S.cash -= fine; S.fines += fine;
+    news(S, `Le régulateur ouvre une enquête sur vos pratiques et vous inflige ${fmtShort(fine)} d’amende.`);
+    log(S, `Amende de ${fmtShort(fine)}. Vous la passez en « frais de fonctionnement ».`, 'crash');
   }
 
   function triggerCrash(S, d) {
@@ -281,6 +315,19 @@
     S.ending = 'ruin';
   }
 
+  // Indices à interpréter : ce que dit le monde avant un krach
+  function signals(S, d) {
+    const out = [];
+    if (!cur(S)) return out;
+    if (S.sentiment > 0.45) out.push('Vos proches ne parlent plus que de ce marché.');
+    if (S.sentiment > 0.7) out.push('Un chauffeur de taxi vous donne un conseil d’investissement.');
+    if (d.over > 4) out.push('Les analystes ne parlent plus de rendement, mais de « potentiel ».');
+    if (S.rateUp && S.sentiment > 0.5) out.push('Les taux montent : l’argent facile se raréfie.');
+    if (S.tools.prudence && S.tension > 0.55 * S.crashThreshold) out.push('Des initiés commencent à vendre discrètement.');
+    if (S.tools.prudence && d.over > 8) out.push('Vos propres modèles disent que ce prix est absurde.');
+    return out;
+  }
+
   function fmtShort(n) {
     const a = Math.abs(n), sg = n < 0 ? '−' : '';
     if (a >= 1e15) { const e = Math.floor(Math.log10(a)); return sg + (a / Math.pow(10, e)).toFixed(1).replace('.', ',') + '·10' + supEx(e) + ' €'; }
@@ -305,6 +352,7 @@
     { id: 'bail', name: 'Trop gros pour tomber', cond: (S) => S.bailouts >= 1 },
     { id: 'patient', name: 'L’argent patient', cond: (S) => !!S.tools.patient },
     { id: 'clicks', name: 'Carnet d’ordres', cond: (S) => S.stats.clicks >= 400 },
+    { id: 'probe', name: 'Sous enquête', cond: (S) => S.investigations >= 1 },
     { id: 'all', name: 'Tout vu, rien retenu', cond: (S) => S.assetsSeen >= ASSETS.length },
   ];
 
@@ -372,5 +420,5 @@
   function load() { try { const r = localStorage.getItem(C.SAVE_KEY); if (!r) return null; const S = Object.assign(newState(), JSON.parse(r)); S.stats = Object.assign(newState().stats, S.stats || {}); return S; } catch (e) { return null; } }
   function wipe() { try { localStorage.removeItem(C.SAVE_KEY); } catch (e) { /* rien */ } }
 
-  root.Bulle = { C, ASSETS, ASSET, TOOLS, ACH, newState, derive, tick, A, cur, visibleTools, availableAssets, toolVisible, save, load, wipe, fmtShort };
+  root.Bulle = { META, recordEnding, signals, C, ASSETS, ASSET, TOOLS, ACH, newState, derive, tick, A, cur, visibleTools, availableAssets, toolVisible, save, load, wipe, fmtShort };
 })(typeof window !== 'undefined' ? window : globalThis);
