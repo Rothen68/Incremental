@@ -89,6 +89,8 @@
     const lawF = S.law === 0 ? 1 : S.law === 1 ? (S.tools.lobby ? 0.75 : 0.5) : (S.tools.lobby ? 0.5 : 0.3);
     d.lawF = lawF;
     d.leverRoom = Math.max(0, d.maxDebt * lawF - S.debt); // la loi limite les nouveaux prêts, pas les anciens
+    // ce que le joueur accepte d'emprunter : à 0 %, jamais rien ; à 100 %, jusqu'à deux fois sa valeur nette
+    d.borrowRoom = Math.max(0, Math.min(d.leverRoom, d.netWorth * 2 * S.leverTarget - S.debt));
     d.marginCall = S.debt > d.maxDebt * 1.03 && d.holdings > 0;
     d.burned = a ? !!S.burned[a.id] : false;
     d.capEff = a ? a.cap * (d.burned ? 0.12 : 1) : 0;
@@ -194,7 +196,7 @@
     if (S.autoBuy && S.tools.desk) {
       const want = clamp(S.leverTarget, 0, 1);
       const targetHold = Math.max(0, d.netWorth) * (1 + want * 2);
-      if (d.holdings < targetHold * 0.97) buy(S, Math.min(S.cash * 0.25 + (S.tools.levier ? d.leverRoom * 0.25 : 0), targetHold - d.holdings));
+      if (d.holdings < targetHold * 0.97) buy(S, Math.min(S.cash * 0.25 + (S.tools.levier ? d.borrowRoom * 0.25 : 0), targetHold - d.holdings));
     }
     const d2 = derive(S);
     if (d2.marginCall) marginCall(S, d2);
@@ -253,7 +255,7 @@
     euros = Math.max(0, euros);
     const fromCash = Math.min(euros, Math.max(0, S.cash));
     const d = derive(S);
-    const fromDebt = (euros > fromCash && S.tools.levier) ? Math.min(euros - fromCash, d.leverRoom) : 0;
+    const fromDebt = (euros > fromCash && S.tools.levier) ? Math.min(euros - fromCash, d.borrowRoom) : 0;
     const spend = fromCash + fromDebt;
     if (spend < 1 || S.price <= 0) return 0;
     const units = spend / S.price;
@@ -294,6 +296,15 @@
   function switchAsset(S, id) {
     const a = ASSET[id];
     if (!a || S.ending || S.assetId === id) return false;
+    const cu = cur(S);
+    if (cu && !S.burned[cu.id]) {
+      if (S.sentiment < 0.3) return false; // encore calme : rien à fuir, rien à récolter
+      // partir d'un marché gonflé donne le signal : il s'effondre derrière vous, et vos épargnants le paient
+      if (S.units > 0) sell(S, 1);
+      triggerCrash(S, derive(S));
+      S.aum *= 0.6;
+      log(S, 'Votre départ donne le signal : la foule vend à son tour, et le marché que vous avez gonflé s’effondre derrière vous.', 'crash');
+    }
     if (S.units > 0) sell(S, 1);
     S.assetId = id;
     S.price = a.f0 * (0.9 + Math.random() * 0.2);
@@ -423,7 +434,7 @@
   const A = {
     start(S) { if (S.phase === 'intro') { S.phase = 'play'; switchAsset(S, ASSETS[0].id); S.cycle = 0; } },
     trade(S) { return manualTrade(S); },
-    buyFrac(S, f) { const d = derive(S); return buy(S, (Math.max(0, S.cash) + (S.tools.levier ? d.leverRoom : 0)) * clamp(f, 0, 1)); },
+    buyFrac(S, f) { const d = derive(S); return buy(S, (Math.max(0, S.cash) + (S.tools.levier ? d.borrowRoom : 0)) * clamp(f, 0, 1)); },
     sell(S, f) { return sell(S, f); },
     sellAll(S) { return sell(S, 1); },
     promote(S, euros) { if (!S.tools.promo || S.ending) return false; euros = Math.min(euros, S.cash); if (euros < 1) return false; S.cash -= euros; S.hype += 0.06 * Math.log10(1 + euros / 1e4); S.promoLevel++; S.stats.promoSpend += euros; return true; },

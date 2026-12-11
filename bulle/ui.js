@@ -55,7 +55,13 @@
   }
   function confirmSwitch(id) {
     const a = Bulle.ASSET[id];
-    modal('switch', `<h3>Changer de marché</h3><div class="txt"><p>Vous allez liquider votre position actuelle et lancer un fonds « ${esc(a.name)} ».</p><p class="small muted">${esc(a.story)}</p></div>`,
+    const cu = Bulle.cur(S);
+    if (cu && !S.burned[cu.id] && S.sentiment < 0.3) {
+      modal('switch', `<h3>Ce marché est encore calme</h3><div class="txt"><p>Il n’y a rien à fuir, et rien à y récolter. Gonflez-le d’abord : on ne change de marché qu’une fois l’euphorie installée.</p></div>`, [['Compris', () => { closeModal(); }]]);
+      return;
+    }
+    const leaving = cu && !S.burned[cu.id];
+    modal('switch', `<h3>Changer de marché</h3><div class="txt"><p>Vous allez liquider votre position actuelle et lancer un fonds « ${esc(a.name)} ».</p>${leaving ? '<p><b>Attention :</b> vous quittez un marché gonflé. Dès que vous partez, la foule comprend, et il s’effondre derrière vous. Vos épargnants en paieront une partie, et ce marché sera grillé.</p>' : ''}<p class="small muted">${esc(a.story)}</p></div>`,
       [['Lancer ce fonds', () => { A.switchAsset(S, id); closeModal(); after(); }], ['Annuler', () => { closeModal(); }]]);
   }
 
@@ -209,7 +215,7 @@
     set('v-hold', fmt(d.holdings));
     show('r-plat', S.units > 0 && S.boughtAvg > 0);
     if (S.units > 0 && S.boughtAvg > 0) { const pl = (S.price - S.boughtAvg) * S.units; set('v-plat', (pl >= 0 ? '+' : '−') + fmt(Math.abs(pl))); }
-    enable('b-buy25', !S.ending && S.cash > 1); enable('b-buymax', !S.ending && (S.cash > 1 || (S.tools.levier && d.leverRoom > 1)));
+    enable('b-buy25', !S.ending && S.cash > 1); enable('b-buymax', !S.ending && (S.cash > 1 || (S.tools.levier && d.borrowRoom > 1)));
     enable('b-sell50', !S.ending && S.units > 0); enable('b-sellall', !S.ending && S.units > 0);
     enable('b-trade', !S.ending && !!a);
     set('v-tradehint', S.trades < 20 ? 'Chaque ordre gratte une commission et chauffe un peu le marché.' : 'Un ordre passé à la main, pour entretenir le mouvement.');
@@ -218,7 +224,7 @@
       set('v-lever', pct(S.leverTarget));
       if (document.activeElement !== $('i-lever')) $('i-lever').value = Math.round(S.leverTarget * 100);
       set('v-debt', fmt(S.debt));
-      set('v-margin', d.marginCall ? 'Appel de marge imminent : vendez ou le prêteur le fera pour vous.' : d.leverage > 2 ? 'Vous jouez avec beaucoup d’argent emprunté.' : '');
+      set('v-margin', d.marginCall ? 'Appel de marge imminent : vendez ou le prêteur le fera pour vous.' : d.leverage > 2 ? 'Vous jouez avec beaucoup d’argent emprunté.' : (S.leverTarget === 0 ? 'À 0 %, vous n’empruntez jamais.' : ''));
     }
     show('r-auto', !!S.tools.desk);
     $('t-auto').checked = S.autoBuy;
