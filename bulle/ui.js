@@ -271,7 +271,7 @@
     if (!S.flags.recorded) { S.flags.recorded = true; Bulle.recordEnding(S.ending); Bulle.save(S); }
     const E = {
       ruin: ['Ruiné', [
-        'L’appel de marge est tombé un matin. Le prêteur a vendu vos titres au plus bas, et il en manquait encore. En quelques jours, tout ce que vous aviez bâti a disparu.',
+        S.bailouts >= 3 ? 'L’État vous avait déjà sauvé trois fois. Cette fois, personne n’a décroché le téléphone. Le prêteur a vendu vos titres au plus bas, et il en manquait encore.' : 'L’appel de marge est tombé un matin. Le prêteur a vendu vos titres au plus bas, et il en manquait encore. En quelques jours, tout ce que vous aviez bâti a disparu.',
         S.saversWiped > 0 ? `Vos ${people(S.saversWiped)} d’épargnants ruinés, eux, ne seront pas renfloués. Ils ne vous avaient jamais rencontré.` : 'Vous étiez seul dans la chute. Cette fois.',
         'C’est l’effet de levier : il multiplie les gains tant que ça monte, et vous efface d’un coup quand ça tourne.',
       ], 'Newton, ruiné en 1720 : « Je peux calculer le mouvement des astres, mais pas la folie des hommes. »'],

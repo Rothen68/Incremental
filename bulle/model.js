@@ -283,6 +283,7 @@
     S.peakPrice = S.price; S.lastPrice = S.price; S.boughtAvg = 0; S.units = 0;
     S.tension = 0; S.crashThreshold = 0.8 + Math.random() * 1.0;
     S.cycle++; S.assetsSeen = Math.max(S.assetsSeen, a.idx + 1); S.flags.crashing = false;
+    if (a.y > S.year) { S.year = a.y; S.month = 0; } // le calendrier suit l'époque du marché
     log(S, `Nouveau fonds : « ${a.name} ». ${a.story}`, 'asset');
     if (S.cycle >= 2 && !S.flags.thistime) { S.flags.thistime = true; later(S, 2, 'Un éditorialiste : « Les anciennes règles ne s’appliquent plus. Cette fois, c’est différent. »', 'news'); }
     return true;
@@ -302,14 +303,15 @@
 
   function checkRuin(S) {
     if (derive(S).netWorth > -1) return;
-    if (S.tools.lobby && !S.flags.bailedOut) {
-      S.flags.bailedOut = true; S.bailouts++;
+    if (S.tools.lobby && S.bailouts < 3) {
+      S.bailouts++;
       const aid = Math.max(5e6, S.debt * 1.3);
       S.cash += aid; S.debt = 0;
+      S.heat = Math.min(1.1, S.heat + 0.4); // l'opinion et le régulateur n'oublient pas
+      if (S.bailouts === 2) later(S, 1, 'Le ministre vous le dit sans détour : « La prochaine fois, il n’y aura pas de prochaine fois. »', 'news');
       news(S, 'L’État vous renfloue : « trop d’épargnants seraient touchés. » L’argent public éponge vos pertes.');
       log(S, `Renflouement de ${fmtShort(aid)}. Vos pertes deviennent celles de tout le monde.`, 'crash');
       S.flags.systemic = true;
-      S.flags.bailedOut = false; // réutilisable, mais chaque sauvetage coûte en réputation
       return;
     }
     S.ending = 'ruin';
