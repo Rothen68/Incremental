@@ -45,6 +45,7 @@
     { id: 'tranche', name: 'Titrisation', cost: 7e5, kind: 'tool', trig: (S) => S.aum >= 1.5e6, desc: 'Découper, mélanger et revendre le risque jusqu’à ce que plus personne ne sache ce qu’il détient. Les épargnants affluent même quand l’actif est douteux.' },
     { id: 'shill', name: 'Influenceurs', cost: 2e6, kind: 'tool', trig: (S) => S.tools.promo && S.assetsSeen >= 4, desc: 'Payer des inconnus pour dire à leurs abonnés d’acheter. L’euphorie monte plus haut, mais la bulle devient plus fragile.' },
     { id: 'quant', name: 'Modèles de risque', cost: 5e6, kind: 'tool', trig: (S) => S.tools.levier && S.cycle >= 2, desc: 'Des équations qui prouvent que tout va bien. Vous pouvez emprunter beaucoup plus avant l’appel de marge.' },
+    { id: 'pension', name: 'Mandat de caisses de retraite', cost: 1.2e7, kind: 'tool', trig: (S) => S.aum >= 8e6 && S.cycle >= 2, desc: 'Des caisses de retraite vous confient des milliards : encours bien plus élevés, plus stables dans la tempête. Mais ce sont les économies de millions de retraités. Un krach les ruine, et si vous tombez, on ne vous laissera pas tomber seul.' },
     { id: 'lobby', name: 'Lobbying', cost: 4e7, kind: 'tool', trig: (S) => S.aum >= 3e7, desc: 'Des amis au ministère. En cas d’effondrement, l’État pourrait vous renflouer plutôt que vous laisser tomber.' },
     { id: 'index', name: 'Fonds indiciels', cost: 2e8, kind: 'tool', trig: (S) => S.aum >= 1.5e8, desc: 'Vendre « le marché entier » aux épargnants. L’argent entre automatiquement, chaque mois, quoi qu’il arrive.' },
     // voie de sortie
@@ -63,7 +64,7 @@
       feesTotal: 0, realized: 0, investorPnL: 0, bailouts: 0,
       cycle: 0, crashCount: 0, assetsSeen: 1, maxNetWorth: 0, saversWiped: 0,
       hype: 0, fragility: 0.15, crashCooldown: 0, crashT: 0, tension: 0, crashThreshold: 1.2, burned: {},
-      rate: 2.5, rateUp: false, rateTimer: 30, heat: 0, investigations: 0, fines: 0,
+      rate: 2.5, rateUp: false, rateTimer: 30, heat: 0, investigations: 0, fines: 0, law: 0,
       tools: {}, flags: {}, timers: [], log: [], news: [], ending: null,
       stats: { clicks: 0, exits: 0, topExits: 0, buysInCrash: 0, maxLeverage: 0, cyclesRidden: 0, promoSpend: 0 },
       lastSave: Date.now(),
@@ -83,13 +84,15 @@
     d.holdings = S.units * S.price;
     d.netWorth = S.cash + d.holdings - S.debt;
     d.over = S.fair > 0 ? S.price / S.fair : 1;
-    d.feeRate = (0.02 / 12) * S.aum * (S.tools.prudence ? 0.8 : 1) * (S.tools.patient ? 1.3 : 1);
+    d.feeRate = (0.02 / 12) * S.aum * (S.tools.prudence ? 0.8 : 1) * (S.tools.patient ? 1.3 : 1) * (S.law >= 2 ? (S.tools.lobby ? 0.85 : 0.7) : 1);
     d.maxDebt = d.holdings * (S.tools.quant ? 1.5 : 0.6);
-    d.leverRoom = Math.max(0, d.maxDebt - S.debt);
+    const lawF = S.law === 0 ? 1 : S.law === 1 ? (S.tools.lobby ? 0.75 : 0.5) : (S.tools.lobby ? 0.5 : 0.3);
+    d.lawF = lawF;
+    d.leverRoom = Math.max(0, d.maxDebt * lawF - S.debt); // la loi limite les nouveaux prêts, pas les anciens
     d.marginCall = S.debt > d.maxDebt * 1.03 && d.holdings > 0;
     d.burned = a ? !!S.burned[a.id] : false;
     d.capEff = a ? a.cap * (d.burned ? 0.12 : 1) : 0;
-    d.savers = S.aum / 2500;             // épargnants exposés
+    d.savers = S.aum / 2500 * (S.tools.pension ? 1.8 : 1); // épargnants exposés (les retraités comptent double)
     d.leverage = d.netWorth > 0 ? S.debt / d.netWorth : 0;
     d.crashing = !!S.flags.crashing;
     return d;
@@ -122,7 +125,7 @@
       const prev = S.price;
       S.price += (floor - S.price) * clamp(0.5 * dt, 0, 0.9);
       S.lastPrice = prev;
-      S.aum = Math.max(0, S.aum - 0.35 * S.aum * dt);
+      S.aum = Math.max(0, S.aum - (S.tools.pension ? 0.2 : 0.35) * S.aum * dt);
       S.crashT += dt;
       if (S.debt > 0) S.cash -= S.debt * (S.rate + 1.5) / 1200 * dt;
       const dc = derive(S);
@@ -170,7 +173,7 @@
     const trust = clamp(0.4 + 5 * ret + 0.5 * (S.sentiment - 0.3) + (S.tools.tranche ? 0.15 : 0) + (S.tools.index ? 0.2 : 0), 0, 1);
     const pull = (S.tools.index ? 0.05 : 0.025) * (S.tools.promo ? 1.3 : 1);
     const capEff2 = a.cap * (burned ? 0.12 : 1);
-    const inflow = pull * trust * capEff2 * (1 - S.aum / (capEff2 * 0.9)) * C.PACE * dt * clamp(1 + (3 - S.rate) * 0.06, 0.7, 1.2);
+    const inflow = pull * trust * capEff2 * (1 - S.aum / (capEff2 * 0.9)) * C.PACE * dt * clamp(1 + (3 - S.rate) * 0.06, 0.7, 1.2) * (S.tools.pension ? 2.2 : 1);
     S.aum = Math.max(0, S.aum + inflow);
     S.investorPnL += S.aum * ret * dt;
 
@@ -184,6 +187,8 @@
     const hg = (S.tools.shill ? 0.006 : 0) + (S.tools.tranche ? 0.004 : 0) + (S.hype > 0.02 ? 0.003 : 0) + Math.min(3, d.leverage) * 0.003 + (S.saversWiped > 0 ? 0.002 : 0);
     S.heat = clamp(S.heat + (hg * (S.tools.lobby ? 0.4 : 1) - 0.004) * dt, 0, 1.2);
     if (S.heat >= 1) investigate(S, d);
+    if (S.law < 1 && S.saversWiped >= 2e6) lawPass(S, 1);
+    else if (S.law === 1 && S.saversWiped >= 3e7) lawPass(S, 2);
 
     // achat automatique vers la cible d'exposition
     if (S.autoBuy && S.tools.desk) {
@@ -194,6 +199,18 @@
     const d2 = derive(S);
     if (d2.marginCall) marginCall(S, d2);
     S.maxNetWorth = Math.max(S.maxNetWorth, d2.netWorth);
+  }
+
+  function lawPass(S, lvl) {
+    S.law = lvl;
+    const soft = !!S.tools.lobby;
+    if (lvl === 1) {
+      news(S, soft ? 'Le Parlement plafonne l’effet de levier des fonds. Après un long travail de couloir, le plafond est plus souple que prévu.' : 'Le Parlement plafonne l’effet de levier des fonds : « plus jamais ça ».');
+      log(S, 'Nouvelle loi : vous ne pouvez plus emprunter autant qu’avant. Vos dettes existantes ne sont pas touchées.', 'crash');
+    } else {
+      news(S, soft ? 'Une taxe sur les transactions financières est votée, avec de nombreuses exemptions.' : 'Une taxe sur les transactions financières est votée. Vos commissions fondent.');
+      log(S, 'Seconde loi : vos commissions sont taxées.', 'crash');
+    }
   }
 
   function investigate(S, d) {
@@ -207,6 +224,7 @@
 
   function triggerCrash(S, d) {
     S.flags.crashing = true; S.crashCount++; S.crashT = 0; S.tension = 0; S.stats.cyclesRidden++;
+    if (S.tools.pension) { S.heat = Math.min(1.1, S.heat + 0.15); news(S, 'Des caisses de retraite perdent une part de leurs réserves dans l’effondrement. Des retraités se demandent pourquoi leur argent était là.'); }
     if (cur(S)) S.burned[cur(S).id] = true;
     const over = d.over;
     const drop = Math.round(clamp(40 + over * 7, 40, 92));
@@ -303,7 +321,7 @@
 
   function checkRuin(S) {
     if (derive(S).netWorth > -1) return;
-    if (S.tools.lobby && S.bailouts < 3) {
+    if ((S.tools.lobby || (S.tools.pension && S.aum > 5e7)) && S.bailouts < 3) {
       S.bailouts++;
       const aid = Math.max(5e6, S.debt * 1.3);
       S.cash += aid; S.debt = 0;
@@ -355,6 +373,8 @@
     { id: 'patient', name: 'L’argent patient', cond: (S) => !!S.tools.patient },
     { id: 'clicks', name: 'Carnet d’ordres', cond: (S) => S.stats.clicks >= 400 },
     { id: 'probe', name: 'Sous enquête', cond: (S) => S.investigations >= 1 },
+    { id: 'pens', name: 'L’argent des retraités', cond: (S) => !!S.tools.pension },
+    { id: 'law', name: 'Il y a désormais une loi', cond: (S) => S.law >= 1 },
     { id: 'all', name: 'Tout vu, rien retenu', cond: (S) => S.assetsSeen >= ASSETS.length },
   ];
 

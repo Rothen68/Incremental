@@ -20,7 +20,7 @@ while (!S.ending && S.rt < 180 * 60) {
   // outils abordables
   for (const t of Bulle.visibleTools(S)) {
     if (mode === 'greedy' && t.kind === 'exit') continue;
-    if (mode === 'patient' && (t.kind === 'promo' || t.id === 'shill' || t.id === 'lobby')) continue;
+    if (mode === 'patient' && (t.kind === 'promo' || t.id === 'shill' || t.id === 'lobby' || t.id === 'pension')) continue;
     if (t.cost < S.cash * 0.5) { A.tool(S, t.id); out.push(`${Math.floor(S.year)} outil ${t.id}`); }
   }
   if (S.tools.desk) { S.autoBuy = true; }

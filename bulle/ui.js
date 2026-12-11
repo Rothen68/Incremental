@@ -70,6 +70,8 @@
     if (S.cycle >= 2) revealCodex('newton');
     if (S.bailouts >= 1) revealCodex('bailout');
     if (S.investigations >= 1) revealCodex('regulator');
+    if (S.tools.pension) revealCodex('ldi');
+    if (S.law >= 1) revealCodex('glass');
     if (S.rateUp || S.rate > 3.2) revealCodex('rates');
   }
 
@@ -238,6 +240,9 @@
     show('r-wiped', S.saversWiped > 0);
     if (S.saversWiped > 0) set('v-wiped', people(S.saversWiped));
     set('v-rate', nf(S.rate, 1) + ' %');
+    set('v-law', S.law === 0 ? 'aucune règle' : S.law === 1 ? 'plafond de levier' : 'plafond + taxe');
+    show('r-pension', !!S.tools.pension);
+    if (S.tools.pension) set('v-pension', fmt(S.aum * 0.6));
     set('v-ratehint', S.rateUp ? 'Resserrement : l’argent se raréfie, les bulles fragiles s’inquiètent.' : 'Argent facile : emprunter coûte peu, tout ce qui monte attire.');
     set('v-heat', pct(Math.min(1, S.heat)));
     width('bar-heat', S.heat); klass('bar-heat', S.heat > 0.7 ? 'hot' : S.heat > 0.4 ? 'warm' : 'cool');
@@ -293,6 +298,7 @@
       forever: ['La fuite en avant', [
         'Vous avez gonflé puis crevé tous les marchés imaginables : les fleurs, les rails, la pierre, le code, les images, le ciel, les têtes.',
         'Quand il n’est plus rien resté à vendre, vos équipes en ont inventé un nouveau. Il y aura toujours un nouveau. Et toujours quelqu’un pour dire que, cette fois, c’est différent.',
+        d.netWorth > 5e14 ? `Votre fortune dépasse maintenant la richesse de la planète entière. Elle n’existe que tant que quelqu’un croit au marché suivant.` : `Votre fortune est colossale. Elle n’existe que tant que quelqu’un croit au marché suivant.`,
         `${people(S.saversWiped)} d’épargnants ruinés en chemin. Vous ne vous souvenez d’aucun. À la question « à partir de combien d’argent est-ce qu’on arrête ? », vous n’avez jamais trouvé de réponse.`,
       ], 'C’est le propre d’une bulle : on ne sait qu’après. Et après, il y en a une autre.'],
     }[S.ending];

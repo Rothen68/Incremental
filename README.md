@@ -24,5 +24,6 @@ Ouvrez `index.html` dans un navigateur et choisissez votre partie. Il n'y a ni s
   - `node tools/sim-sept.js naive|balanced|green`
   - `node tools/sim-lueur.js dark|humane|mixed|redeem`
   - `node tools/sim-bulle.js greedy|cautious|patient`
+  - `node tools/sim-bulle-full.js [graine] [levier]` (parcours complet de La Bulle)
 
 Les ordres de grandeur climatiques de *Sept générations* (CO₂ cumulé, réchauffement par tonne émise, émissions et événements historiques jusqu'en 2026) sont inspirés de données réelles, mais très simplifiés.
